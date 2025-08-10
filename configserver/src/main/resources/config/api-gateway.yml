@@ -1,0 +1,34 @@
+spring:
+  cloud:
+    gateway:
+      # 1. Rutas actualizadas a la nueva estructura
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/users/**
+            - id: activity-service
+              uri: lb://ACTIVITY-SERVICE
+              predicates:
+                - Path=/api/activities/**
+            - id: ia-service
+              uri: lb://IA-SERVICE
+              predicates:
+                - Path=/api/recommendations/**
+  # 2. El bloque 'security' está ahora en el nivel correcto, bajo 'spring'
+  security:
+    oauth2:
+      # 3. La propiedad correcta es 'resourceserver' (sin guion)
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8181/realms/fitness-oauth2/protocol/openid-connect/certs
+
+server:
+  port: 8085
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
